@@ -24,7 +24,7 @@ class TriangleTest {
         BigDecimal c = new BigDecimal("0.000");
 
         InvalidTriangleException exception = assertThrows(InvalidTriangleException.class, () -> new Triangle(a,b,c));
-        assertEquals("Side " + "a" + " has value of " + a + " . Value should be positive",
+        assertEquals("Side 'a' must be greater than 0, but was -3.",
                 exception.getMessage());
     }
 
@@ -35,7 +35,7 @@ class TriangleTest {
         BigDecimal c = new BigDecimal("4");
 
         InvalidTriangleException exception = assertThrows(InvalidTriangleException.class, () -> new Triangle(a,b,c));
-        assertEquals("Side " + "b" + " has value of " + b + " . Value should be positive",
+        assertEquals("Side 'b' must be greater than 0, but was 0.",
                 exception.getMessage());
     }
 
@@ -46,7 +46,7 @@ class TriangleTest {
         BigDecimal c = new BigDecimal("0.000");
 
         InvalidTriangleException exception = assertThrows(InvalidTriangleException.class, () -> new Triangle(a,b,c));
-        assertEquals("Side " + "c" + " has value of " + c + " . Value should be positive",
+        assertEquals("Side 'c' must be greater than 0, but was 0.000.",
                 exception.getMessage());
     }
 
@@ -94,7 +94,9 @@ class TriangleTest {
         BigDecimal b = new BigDecimal("10");
         BigDecimal c = new BigDecimal("2");
 
-        assertThrows(InvalidTriangleException.class, () -> new Triangle(a,b,c));
+        InvalidTriangleException exception = assertThrows(InvalidTriangleException.class, () -> new Triangle(a,b,c));
+        assertEquals("Sides 1, 10 and 2 do not form a triangle: 1 + 2 must be greater than 10.",
+                exception.getMessage());
     }
 
     @Test

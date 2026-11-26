@@ -7,20 +7,24 @@ public class InvalidTriangleException extends RuntimeException {
         super(message);
     }
 
-    public static InvalidTriangleException nonPositiveSide(String side, BigDecimal value){
-        return new InvalidTriangleException("Side " + side + " has value of " + value + " . Value should be positive");
+    public static InvalidTriangleException missingSide(String side) {
+        return new InvalidTriangleException("Side '%s' is required.".formatted(side));
     }
 
-    public static InvalidTriangleException sideOutOfRange(String side, BigDecimal value){
-        return new InvalidTriangleException("Side" + side + " exceeds the limit with value of " + value);
+    public static InvalidTriangleException nonPositiveSide(String side, BigDecimal value) {
+        return new InvalidTriangleException("Side '%s' must be greater than 0, but was %s.".formatted(side, value));
     }
 
-    public static InvalidTriangleException missingSide(String side, BigDecimal value){
-        return new InvalidTriangleException("Side " + side + " should not be " + value);
+    public static InvalidTriangleException sideOutOfRange(String side) {
+        return new InvalidTriangleException(
+                "Side '%s' must have at most %d significant digits, %d decimal places and a value no greater than %s."
+                        .formatted(side, Triangle.MAX_PRECISION, Triangle.MAX_SCALE, "1e32"));
     }
 
-    public static InvalidTriangleException notATriangle(BigDecimal value){
-        return new InvalidTriangleException("Invalid Triangle, value " + value + " is greater than the sum of the two");
+    public static InvalidTriangleException notATriangle(BigDecimal a, BigDecimal b, BigDecimal c,
+                                                        BigDecimal shortest, BigDecimal middle, BigDecimal longest) {
+        return new InvalidTriangleException(
+                "Sides %s, %s and %s do not form a triangle: %s + %s must be greater than %s."
+                        .formatted(a, b, c, shortest, middle, longest));
     }
-
 }
