@@ -66,26 +66,35 @@ class TriangleControllerTest {
                 .andExpect(jsonPath("$.instance").value(URL));
     }
 
-
-
-    @Test
-    void returnBadRequestWhenUsingNullParam() throws Exception{
+    @ParameterizedTest
+    @CsvSource(delimiter = '|', value = {
+            "abc|4|5| Parameter 'a' must be a number, but was 'abc'.",
+            "NaN|4|5|  Parameter 'a' must be a number, but was 'NaN'.",
+            "''|4|14| Parameter 'a' is required.",
+            "4|14|| Parameter 'c' is required.",
+    })
+    void returnBadRequestWhenUsingInvalidParams(String a, String b, String c, String detail) throws Exception{
 
         mockMvc.perform(get("/api/triangles/classification")
-                .param("a","")
-                .param("b","2.0")
-                .param("c","4"))
-                .andExpect(status().isBadRequest());
+                        .param("a",a)
+                        .param("b",b)
+                        .param("c",c))
+                .andExpect(status().isBadRequest())
+                .andExpect(content().contentType(MediaType.APPLICATION_PROBLEM_JSON))
+                .andExpect(jsonPath("$.title").value("Invalid request"))
+                .andExpect(jsonPath("$.instance").value(URL))
+                .andExpect(jsonPath("$.detail").value(detail));
     }
 
     @Test
-    void returnBadRequestWhenUsingInvalidParams() throws Exception{
-
+    void trimsWhitespaceAroundNumbers() throws Exception{
         mockMvc.perform(get("/api/triangles/classification")
-                        .param("a","test")
-                        .param("b","2.0")
-                        .param("c","4"))
-                .andExpect(status().isBadRequest());
+                        .param("a"," 4")
+                        .param("b"," 5")
+                        .param("c","6"))
+                .andExpect(status().isOk())
+                .andExpect(content().contentType(MediaType.APPLICATION_JSON))
+                .andExpect(jsonPath("$.type").value("Scalene"));
     }
 
 }
