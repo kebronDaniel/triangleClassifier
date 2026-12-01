@@ -76,7 +76,7 @@ class TriangleControllerTest {
       throws Exception {
 
     mockMvc
-        .perform(get("/api/triangles/classification").param("a", a).param("b", b).param("c", c))
+        .perform(get(URL).param("a", a).param("b", b).param("c", c))
         .andExpect(status().isBadRequest())
         .andExpect(content().contentType(MediaType.APPLICATION_PROBLEM_JSON))
         .andExpect(jsonPath("$.title").value("Invalid request"))
@@ -87,8 +87,7 @@ class TriangleControllerTest {
   @Test
   void trimsWhitespaceAroundNumbers() throws Exception {
     mockMvc
-        .perform(
-            get("/api/triangles/classification").param("a", " 4").param("b", " 5").param("c", "6"))
+        .perform(get(URL).param("a", " 4").param("b", " 5").param("c", "6"))
         .andExpect(status().isOk())
         .andExpect(content().contentType(MediaType.APPLICATION_JSON))
         .andExpect(jsonPath("$.type").value("Scalene"));
