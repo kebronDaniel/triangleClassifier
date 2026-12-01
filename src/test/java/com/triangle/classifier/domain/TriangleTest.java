@@ -1,111 +1,111 @@
 package com.triangle.classifier.domain;
 
-import org.junit.jupiter.api.Test;
-import java.math.BigDecimal;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
-import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+
+import java.math.BigDecimal;
+import org.junit.jupiter.api.Test;
 
 class TriangleTest {
 
-    @Test
-    void createValidTriangleForValidInput(){
-        BigDecimal a = new BigDecimal("3");
-        BigDecimal b = new BigDecimal("4");
-        BigDecimal c = new BigDecimal("5");
+  @Test
+  void createValidTriangleForValidInput() {
+    BigDecimal a = new BigDecimal("3");
+    BigDecimal b = new BigDecimal("4");
+    BigDecimal c = new BigDecimal("5");
 
-        assertDoesNotThrow(() -> new Triangle(a,b,c));
-    }
+    assertDoesNotThrow(() -> new Triangle(a, b, c));
+  }
 
-    @Test
-    void rejectNegativeSideA(){
-        BigDecimal a = new BigDecimal("-3");
-        BigDecimal b = new BigDecimal("0");
-        BigDecimal c = new BigDecimal("0.000");
+  @Test
+  void rejectNegativeSideA() {
+    BigDecimal a = new BigDecimal("-3");
+    BigDecimal b = new BigDecimal("0");
+    BigDecimal c = new BigDecimal("0.000");
 
-        InvalidTriangleException exception = assertThrows(InvalidTriangleException.class, () -> new Triangle(a,b,c));
-        assertEquals("Side 'a' must be greater than 0, but was -3.",
-                exception.getMessage());
-    }
+    InvalidTriangleException exception =
+        assertThrows(InvalidTriangleException.class, () -> new Triangle(a, b, c));
+    assertEquals("Side 'a' must be greater than 0, but was -3.", exception.getMessage());
+  }
 
-    @Test
-    void rejectZeroSideB(){
-        BigDecimal a = new BigDecimal("3");
-        BigDecimal b = new BigDecimal("0");
-        BigDecimal c = new BigDecimal("4");
+  @Test
+  void rejectZeroSideB() {
+    BigDecimal a = new BigDecimal("3");
+    BigDecimal b = new BigDecimal("0");
+    BigDecimal c = new BigDecimal("4");
 
-        InvalidTriangleException exception = assertThrows(InvalidTriangleException.class, () -> new Triangle(a,b,c));
-        assertEquals("Side 'b' must be greater than 0, but was 0.",
-                exception.getMessage());
-    }
+    InvalidTriangleException exception =
+        assertThrows(InvalidTriangleException.class, () -> new Triangle(a, b, c));
+    assertEquals("Side 'b' must be greater than 0, but was 0.", exception.getMessage());
+  }
 
-    @Test
-    void rejectZeroWithDecimalsSideC(){
-        BigDecimal a = new BigDecimal("3");
-        BigDecimal b = new BigDecimal("1");
-        BigDecimal c = new BigDecimal("0.000");
+  @Test
+  void rejectZeroWithDecimalsSideC() {
+    BigDecimal a = new BigDecimal("3");
+    BigDecimal b = new BigDecimal("1");
+    BigDecimal c = new BigDecimal("0.000");
 
-        InvalidTriangleException exception = assertThrows(InvalidTriangleException.class, () -> new Triangle(a,b,c));
-        assertEquals("Side 'c' must be greater than 0, but was 0.000.",
-                exception.getMessage());
-    }
+    InvalidTriangleException exception =
+        assertThrows(InvalidTriangleException.class, () -> new Triangle(a, b, c));
+    assertEquals("Side 'c' must be greater than 0, but was 0.000.", exception.getMessage());
+  }
 
-    @Test
-    void rejectTooManyDigits(){
-        BigDecimal a = new BigDecimal("1.00000000000000000000000000000000");
-        BigDecimal b = new BigDecimal("1");
-        BigDecimal c = new BigDecimal("1");
+  @Test
+  void rejectTooManyDigits() {
+    BigDecimal a = new BigDecimal("1.00000000000000000000000000000000");
+    BigDecimal b = new BigDecimal("1");
+    BigDecimal c = new BigDecimal("1");
 
-        assertThrows(InvalidTriangleException.class, () -> new Triangle(a,b,c));
+    assertThrows(InvalidTriangleException.class, () -> new Triangle(a, b, c));
+  }
 
-    }
+  @Test
+  void rejectTooManyDecimalPlaces() {
+    BigDecimal a = new BigDecimal("1");
+    BigDecimal b = new BigDecimal("0.000000000000000000000000000000001");
+    BigDecimal c = new BigDecimal("1");
 
-    @Test
-    void rejectTooManyDecimalPlaces(){
-        BigDecimal a = new BigDecimal("1");
-        BigDecimal b = new BigDecimal("0.000000000000000000000000000000001");
-        BigDecimal c = new BigDecimal("1");
+    assertThrows(InvalidTriangleException.class, () -> new Triangle(a, b, c));
+  }
 
-        assertThrows(InvalidTriangleException.class, () -> new Triangle(a,b,c));
+  @Test
+  void rejectValueTooLarge() {
+    BigDecimal a = new BigDecimal("1E+33");
+    BigDecimal b = new BigDecimal("1E+33");
+    BigDecimal c = new BigDecimal("1E+33");
 
-    }
+    assertThrows(InvalidTriangleException.class, () -> new Triangle(a, b, c));
+  }
 
-    @Test
-    void rejectValueTooLarge(){
-        BigDecimal a = new BigDecimal("1E+33");
-        BigDecimal b = new BigDecimal("1E+33");
-        BigDecimal c = new BigDecimal("1E+33");
+  @Test
+  void rejectNullValue() {
+    BigDecimal a = new BigDecimal("1");
+    BigDecimal b = new BigDecimal("4");
+    BigDecimal c = null;
 
-        assertThrows(InvalidTriangleException.class, () -> new Triangle(a,b,c));
-    }
+    assertThrows(InvalidTriangleException.class, () -> new Triangle(a, b, c));
+  }
 
-    @Test
-    void rejectNullValue(){
-        BigDecimal a = new BigDecimal("1");
-        BigDecimal b = new BigDecimal("4");
-        BigDecimal c = null;
+  @Test
+  void rejectInvalidTriangle() {
+    BigDecimal a = new BigDecimal("1");
+    BigDecimal b = new BigDecimal("10");
+    BigDecimal c = new BigDecimal("2");
 
-        assertThrows(InvalidTriangleException.class, () -> new Triangle(a,b,c));
-    }
+    InvalidTriangleException exception =
+        assertThrows(InvalidTriangleException.class, () -> new Triangle(a, b, c));
+    assertEquals(
+        "Sides 1, 10 and 2 do not form a triangle: 1 + 2 must be greater than 10.",
+        exception.getMessage());
+  }
 
-    @Test
-    void rejectInvalidTriangle(){
-        BigDecimal a = new BigDecimal("1");
-        BigDecimal b = new BigDecimal("10");
-        BigDecimal c = new BigDecimal("2");
+  @Test
+  void rejectFlatTriangle() {
+    BigDecimal a = new BigDecimal("1");
+    BigDecimal b = new BigDecimal("2");
+    BigDecimal c = new BigDecimal("3");
 
-        InvalidTriangleException exception = assertThrows(InvalidTriangleException.class, () -> new Triangle(a,b,c));
-        assertEquals("Sides 1, 10 and 2 do not form a triangle: 1 + 2 must be greater than 10.",
-                exception.getMessage());
-    }
-
-    @Test
-    void rejectFlatTriangle(){
-        BigDecimal a = new BigDecimal("1");
-        BigDecimal b = new BigDecimal("2");
-        BigDecimal c = new BigDecimal("3");
-
-        assertThrows(InvalidTriangleException.class, () -> new Triangle(a,b,c));
-    }
-
+    assertThrows(InvalidTriangleException.class, () -> new Triangle(a, b, c));
+  }
 }
