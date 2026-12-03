@@ -6,6 +6,8 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import java.math.BigDecimal;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 
 class TriangleTest {
 
@@ -21,8 +23,8 @@ class TriangleTest {
   @Test
   void rejectNegativeSideA() {
     BigDecimal a = new BigDecimal("-3");
-    BigDecimal b = new BigDecimal("0");
-    BigDecimal c = new BigDecimal("0.000");
+    BigDecimal b = new BigDecimal("4");
+    BigDecimal c = new BigDecimal("5");
 
     InvalidTriangleException exception =
         assertThrows(InvalidTriangleException.class, () -> new Triangle(a, b, c));
@@ -49,6 +51,21 @@ class TriangleTest {
     InvalidTriangleException exception =
         assertThrows(InvalidTriangleException.class, () -> new Triangle(a, b, c));
     assertEquals("Side 'c' must be greater than 0, but was 0.000.", exception.getMessage());
+  }
+
+  @ParameterizedTest(name = "accepts {0}, {1}, {2}")
+  @CsvSource({
+    // exactly 32 significant digits
+    "99999999999999999999999999999999, 99999999999999999999999999999999, 99999999999999999999999999999999",
+    // exactly 32 decimal places
+    "0.00000000000000000000000000000001, 1, 1",
+    // exactly the maximum value
+    "1E+32, 1E+32, 1E+32",
+    // a negative scale is allowed, because the value limit already bounds it
+    "2E+2, 2E+2, 2E+2",
+  })
+  void acceptSidesAtTheSizeLimits(BigDecimal a, BigDecimal b, BigDecimal c) {
+    assertDoesNotThrow(() -> new Triangle(a, b, c));
   }
 
   @Test
