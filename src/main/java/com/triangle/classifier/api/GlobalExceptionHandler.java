@@ -41,6 +41,18 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
     return ResponseEntity.badRequest().body(problemDetail);
   }
 
+  @ExceptionHandler(RepeatedParameterException.class)
+  public ResponseEntity<ProblemDetail> handleRepeatedParameterException(
+      RepeatedParameterException exception, HttpServletRequest request) {
+
+    ProblemDetail problemDetail =
+        ProblemDetail.forStatusAndDetail(HttpStatus.BAD_REQUEST, exception.getMessage());
+    problemDetail.setTitle(INVALID_REQUEST);
+    problemDetail.setInstance(URI.create(request.getRequestURI()));
+
+    return ResponseEntity.badRequest().body(problemDetail);
+  }
+
   @ExceptionHandler(Exception.class)
   public ResponseEntity<ProblemDetail> handleUnexpectedError(
       Exception ex, HttpServletRequest request) {

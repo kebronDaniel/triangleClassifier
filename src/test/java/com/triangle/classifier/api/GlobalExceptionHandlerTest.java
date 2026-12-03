@@ -58,6 +58,14 @@ class GlobalExceptionHandlerTest {
   }
 
   @Test
+  void unknownUrlWithRepeatedParameterStays404() throws Exception {
+    mockMvc
+        .perform(get("/api/unknown").param("a", "3", "4"))
+        .andExpect(status().isNotFound())
+        .andExpect(content().contentType(MediaType.APPLICATION_PROBLEM_JSON));
+  }
+
+  @Test
   void wrongMethodStays405() throws Exception {
     mockMvc
         .perform(post(URL))

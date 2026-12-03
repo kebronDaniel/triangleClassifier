@@ -87,6 +87,17 @@ class TriangleControllerTest {
   }
 
   @Test
+  void rejectRepeatedParameter() throws Exception {
+    mockMvc
+        .perform(get(URL).param("a", "3", "4").param("b", "4").param("c", "5"))
+        .andExpect(status().isBadRequest())
+        .andExpect(content().contentType(MediaType.APPLICATION_PROBLEM_JSON))
+        .andExpect(jsonPath("$.title").value("Invalid request"))
+        .andExpect(jsonPath("$.instance").value(URL))
+        .andExpect(jsonPath("$.detail").value("Parameter 'a' must be given only once."));
+  }
+
+  @Test
   void trimsWhitespaceAroundNumbers() throws Exception {
     mockMvc
         .perform(get(URL).param("a", " 4").param("b", " 5").param("c", "6"))
