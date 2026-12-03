@@ -33,37 +33,39 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
   public ResponseEntity<ProblemDetail> handleInvalidTriangleException(
       InvalidTriangleException exception, HttpServletRequest request) {
 
-    ProblemDetail problemDetail =
-        ProblemDetail.forStatusAndDetail(HttpStatus.BAD_REQUEST, exception.getMessage());
-    problemDetail.setTitle(INVALID_TRIANGLE);
-    problemDetail.setInstance(URI.create(request.getRequestURI()));
-
-    return ResponseEntity.badRequest().body(problemDetail);
+    return ResponseEntity.badRequest()
+        .body(
+            problemDetail(
+                HttpStatus.BAD_REQUEST,
+                INVALID_TRIANGLE,
+                exception.getMessage(),
+                request.getRequestURI()));
   }
 
   @ExceptionHandler(RepeatedParameterException.class)
   public ResponseEntity<ProblemDetail> handleRepeatedParameterException(
       RepeatedParameterException exception, HttpServletRequest request) {
 
-    ProblemDetail problemDetail =
-        ProblemDetail.forStatusAndDetail(HttpStatus.BAD_REQUEST, exception.getMessage());
-    problemDetail.setTitle(INVALID_REQUEST);
-    problemDetail.setInstance(URI.create(request.getRequestURI()));
-
-    return ResponseEntity.badRequest().body(problemDetail);
+    return ResponseEntity.badRequest()
+        .body(
+            problemDetail(
+                HttpStatus.BAD_REQUEST,
+                INVALID_REQUEST,
+                exception.getMessage(),
+                request.getRequestURI()));
   }
 
   @ExceptionHandler(Exception.class)
   public ResponseEntity<ProblemDetail> handleUnexpectedError(
       Exception ex, HttpServletRequest request) {
-    ProblemDetail problemDetail =
-        ProblemDetail.forStatusAndDetail(
-            HttpStatus.INTERNAL_SERVER_ERROR, "An unexpected error occurred.");
-
     log.error("Unexpected error while processing request: {}", request.getRequestURI(), ex);
-    problemDetail.setTitle(INTERNAL_ERROR);
-    problemDetail.setInstance(URI.create(request.getRequestURI()));
-    return ResponseEntity.internalServerError().body(problemDetail);
+    return ResponseEntity.internalServerError()
+        .body(
+            problemDetail(
+                HttpStatus.INTERNAL_SERVER_ERROR,
+                INTERNAL_ERROR,
+                "An unexpected error occurred.",
+                request.getRequestURI()));
   }
 
   @Override
@@ -75,10 +77,8 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
           "Parameter '%s' must be a number, but was '%s'."
               .formatted(typeMismatchException.getPropertyName(), typeMismatchException.getValue());
     }
-    ProblemDetail problemDetail = ProblemDetail.forStatusAndDetail(HttpStatus.BAD_REQUEST, detail);
-    problemDetail.setTitle(INVALID_REQUEST);
-    problemDetail.setInstance(
-        URI.create(((ServletWebRequest) request).getRequest().getRequestURI()));
+    ProblemDetail problemDetail =
+        problemDetail(HttpStatus.BAD_REQUEST, INVALID_REQUEST, detail, requestUri(request));
     return handleExceptionInternal(ex, problemDetail, headers, status, request);
   }
 
@@ -90,10 +90,20 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
       WebRequest request) {
 
     String detail = "Parameter '%s' is required.".formatted(ex.getParameterName());
-    ProblemDetail problemDetail = ProblemDetail.forStatusAndDetail(HttpStatus.BAD_REQUEST, detail);
-    problemDetail.setTitle(INVALID_REQUEST);
-    problemDetail.setInstance(
-        URI.create(((ServletWebRequest) request).getRequest().getRequestURI()));
+    ProblemDetail problemDetail =
+        problemDetail(HttpStatus.BAD_REQUEST, INVALID_REQUEST, detail, requestUri(request));
     return handleExceptionInternal(ex, problemDetail, headers, status, request);
+  }
+
+  private static ProblemDetail problemDetail(
+      HttpStatus status, String title, @Nullable String detail, String requestUri) {
+    ProblemDetail problemDetail = ProblemDetail.forStatusAndDetail(status, detail);
+    problemDetail.setTitle(title);
+    problemDetail.setInstance(URI.create(requestUri));
+    return problemDetail;
+  }
+
+  private static String requestUri(WebRequest request) {
+    return ((ServletWebRequest) request).getRequest().getRequestURI();
   }
 }
