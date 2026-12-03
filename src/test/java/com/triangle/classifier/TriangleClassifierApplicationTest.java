@@ -1,13 +1,11 @@
-package com.triangle.triangleClassfier;
+package com.triangle.classifier;
 
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.test.context.SpringBootTest;
 
 @SpringBootTest
-class TriangleClassfierApplicationTests {
+class TriangleClassifierApplicationTest {
 
-	@Test
-	void contextLoads() {
-	}
-
+  @Test
+  void contextLoads() {}
 }
