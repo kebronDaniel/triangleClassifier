@@ -63,7 +63,7 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
     problemDetail.setTitle(INVALID_REQUEST);
     problemDetail.setInstance(
         URI.create(((ServletWebRequest) request).getRequest().getRequestURI()));
-    return ResponseEntity.badRequest().body(problemDetail);
+    return handleExceptionInternal(ex, problemDetail, headers, status, request);
   }
 
   @Override
@@ -78,6 +78,6 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
     problemDetail.setTitle(INVALID_REQUEST);
     problemDetail.setInstance(
         URI.create(((ServletWebRequest) request).getRequest().getRequestURI()));
-    return ResponseEntity.badRequest().body(problemDetail);
+    return handleExceptionInternal(ex, problemDetail, headers, status, request);
   }
 }
