@@ -8,7 +8,8 @@ public record Triangle(BigDecimal a, BigDecimal b, BigDecimal c) {
 
   static final int MAX_PRECISION = 32;
   static final int MAX_SCALE = 32;
-  private static final BigDecimal MAX_VALUE = new BigDecimal("1e32");
+  static final String MAX_VALUE_TEXT = "1e32";
+  private static final BigDecimal MAX_VALUE = new BigDecimal(MAX_VALUE_TEXT);
 
   public Triangle {
     validateNull("a", a);

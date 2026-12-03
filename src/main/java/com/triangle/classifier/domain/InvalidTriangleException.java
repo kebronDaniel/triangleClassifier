@@ -19,7 +19,7 @@ public class InvalidTriangleException extends RuntimeException {
   public static InvalidTriangleException sideOutOfRange(String side) {
     return new InvalidTriangleException(
         "Side '%s' must have at most %d significant digits, %d decimal places and a value no greater than %s."
-            .formatted(side, Triangle.MAX_PRECISION, Triangle.MAX_SCALE, "1e32"));
+            .formatted(side, Triangle.MAX_PRECISION, Triangle.MAX_SCALE, Triangle.MAX_VALUE_TEXT));
   }
 
   public static InvalidTriangleException notATriangle(
